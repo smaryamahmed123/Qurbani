@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قربانی بکنگ فارم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=Noto+Serif+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+  :root {
+    --green-dark: #1a4731;
+    --green-mid: #2d7a4f;
+    --green-light: #4caf7d;
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --cream: #fdf8ee;
+    --cream-dark: #f5eed8;
+    --text-dark: #1a1a1a;
+    --text-mid: #3d3d3d;
+    --border: #d4b483;
+    --shadow: 0 8px 40px rgba(26,71,49,0.13);
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Nastaliq Urdu', serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    min-height: 100vh;
+    direction: rtl;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(45,122,79,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(201,168,76,0.07) 0%, transparent 50%);
+  }
+
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%);
+    padding: 36px 24px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .header-ornament {
+    color: var(--gold-light);
+    font-size: 28px;
+    letter-spacing: 8px;
+    margin-bottom: 10px;
+    opacity: 0.85;
+  }
+  .header h1 {
+    font-family: 'Noto Nastaliq Urdu', serif;
+    color: #fff;
+    font-size: clamp(26px, 6vw, 40px);
+    font-weight: 700;
+    line-height: 1.4;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  }
+  .header-sub {
+    color: var(--gold-light);
+    font-size: clamp(14px, 3.5vw, 18px);
+    margin-top: 8px;
+    font-weight: 500;
+    opacity: 0.9;
+  }
+  .bismillah {
+    color: var(--gold-light);
+    font-size: clamp(18px, 4.5vw, 26px);
+    margin-bottom: 16px;
+    font-weight: 600;
+    letter-spacing: 2px;
+  }
+
+  /* ── Main container ── */
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 28px 16px 60px;
+  }
+
+  /* ── Form card ── */
+  .form-card {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .form-card-header {
+    background: linear-gradient(90deg, var(--cream-dark), var(--cream));
+    border-bottom: 2px solid var(--border);
+    padding: 20px 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .form-card-header .icon {
+    font-size: 28px;
+  }
+  .form-card-header h2 {
+    font-size: clamp(17px, 4vw, 22px);
+    color: var(--green-dark);
+    font-weight: 700;
+  }
+  .form-body {
+    padding: 28px;
+  }
+
+  /* ── Field groups ── */
+  .field-group {
+    margin-bottom: 22px;
+  }
+  .field-group label {
+    display: block;
+    font-size: clamp(14px, 3.5vw, 16px);
+    font-weight: 600;
+    color: var(--green-dark);
+    margin-bottom: 8px;
+    padding-right: 4px;
+  }
+  .field-group label .req {
+    color: #c0392b;
+    margin-right: 4px;
+  }
+
+  input[type="text"],
+  input[type="date"],
+  input[type="number"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 13px 16px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-family: 'Noto Nastaliq Urdu', serif;
+    font-size: clamp(14px, 3.5vw, 16px);
+    color: var(--text-dark);
+    background: var(--cream);
+    direction: rtl;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+  }
+  input[type="date"] {
+    direction: ltr;
+    text-align: right;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--green-mid);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(45,122,79,0.12);
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232d7a4f' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left 14px center;
+    padding-left: 44px;
+  }
+  textarea { resize: vertical; min-height: 90px; }
+
+  /* ── Two column row ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 480px) {
+    .two-col { grid-template-columns: 1fr; }
+    .form-body { padding: 20px 16px; }
+  }
+
+  /* ── Radio/Toggle for Waqf ── */
+  .toggle-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .toggle-option {
+    position: relative;
+  }
+  .toggle-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .toggle-option label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 10px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    background: var(--cream);
+    cursor: pointer;
+    font-size: clamp(13px, 3.2vw, 15px);
+    font-weight: 600;
+    color: var(--text-mid);
+    transition: all 0.2s;
+    margin-bottom: 0;
+    text-align: center;
+    line-height: 1.4;
+  }
+  .toggle-option input:checked + label {
+    border-color: var(--green-mid);
+    background: rgba(45,122,79,0.09);
+    color: var(--green-dark);
+    box-shadow: 0 0 0 3px rgba(45,122,79,0.1);
+  }
+  .toggle-option label:hover {
+    border-color: var(--green-light);
+    background: rgba(45,122,79,0.05);
+  }
+
+  /* ── Payment options ── */
+  .payment-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+  }
+  .payment-option {
+    position: relative;
+  }
+  .payment-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0; height: 0;
+  }
+  .payment-option label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    background: var(--cream);
+    cursor: pointer;
+    font-size: clamp(13px, 3.2vw, 15px);
+    color: var(--text-mid);
+    font-weight: 600;
+    transition: all 0.2s;
+    margin-bottom: 0;
+    justify-content: center;
+  }
+  .payment-option input:checked + label {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.1);
+    color: #7a5c00;
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.15);
+  }
+
+  /* ── Divider ── */
+  .section-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 24px 0;
+  }
+  .section-label {
+    font-size: 13px;
+    color: var(--green-mid);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── Submit button ── */
+  .submit-btn {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Noto Nastaliq Urdu', serif;
+    font-size: clamp(16px, 4vw, 20px);
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s;
+    box-shadow: 0 6px 24px rgba(26,71,49,0.25);
+    letter-spacing: 1px;
+    position: relative;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 32px rgba(26,71,49,0.3);
+  }
+  .submit-btn:active { transform: translateY(0); }
+  .submit-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .submit-btn .btn-icon { margin-left: 8px; }
+
+  /* ── Success screen ── */
+  .success-screen {
+    display: none;
+    text-align: center;
+    padding: 48px 28px;
+  }
+  .success-screen.show { display: block; }
+  .success-icon {
+    font-size: 72px;
+    margin-bottom: 16px;
+    animation: pop 0.5s cubic-bezier(0.26, 0.53, 0.74, 1.48);
+  }
+  @keyframes pop {
+    0% { transform: scale(0); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .success-screen h2 {
+    color: var(--green-dark);
+    font-size: clamp(22px, 5vw, 30px);
+    margin-bottom: 10px;
+  }
+  .success-screen p {
+    color: var(--text-mid);
+    font-size: clamp(14px, 3.5vw, 17px);
+    line-height: 1.8;
+    margin-bottom: 24px;
+  }
+  .booking-ref {
+    display: inline-block;
+    background: var(--cream-dark);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 12px 28px;
+    font-size: clamp(18px, 4.5vw, 24px);
+    font-weight: 700;
+    color: var(--green-dark);
+    margin-bottom: 28px;
+    letter-spacing: 2px;
+  }
+  .action-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 360px;
+    margin: 0 auto;
+  }
+  .btn-pdf {
+    padding: 15px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: var(--green-dark);
+    border: none;
+    border-radius: 12px;
+    font-family: 'Noto Nastaliq Urdu', serif;
+    font-size: clamp(15px, 3.8vw, 18px);
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 16px rgba(201,168,76,0.3);
+  }
+  .btn-pdf:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(201,168,76,0.35); }
+  .btn-new {
+    padding: 13px;
+    background: transparent;
+    color: var(--green-mid);
+    border: 2px solid var(--green-mid);
+    border-radius: 12px;
+    font-family: 'Noto Nastaliq Urdu', serif;
+    font-size: clamp(14px, 3.5vw, 17px);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-new:hover { background: rgba(45,122,79,0.08); }
+
+  /* ── Error message ── */
+  .error-msg {
+    background: #fef2f2;
+    border: 1.5px solid #fca5a5;
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: #991b1b;
+    font-size: 14px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .error-msg.show { display: block; }
+
+  /* ── Sending overlay ── */
+  .sending-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(26,71,49,0.6);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+  .sending-overlay.show { display: flex; }
+  .sending-box {
+    background: #fff;
+    border-radius: 20px;
+    padding: 40px 48px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+  }
+  .spinner {
+    width: 52px; height: 52px;
+    border: 5px solid var(--cream-dark);
+    border-top-color: var(--green-mid);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .sending-box p {
+    font-size: 18px;
+    color: var(--green-dark);
+    font-weight: 600;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    padding: 24px;
+    color: var(--green-mid);
+    font-size: 13px;
+    opacity: 0.7;
+  }
+
+  /* ── Sheet status banner ── */
+  .sheet-status {
+    background: var(--cream-dark);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 13px;
+    color: var(--text-mid);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    direction: rtl;
+  }
+  .sheet-status.connected { border-color: var(--green-light); color: var(--green-dark); background: rgba(76,175,125,0.08); }
+  .sheet-status.disconnected { border-color: #fca5a5; color: #991b1b; background: #fef2f2; }
+</style>
+</head>
+<body>
+
+<!-- Sending overlay -->
+<div class="sending-overlay" id="sendingOverlay">
+  <div class="sending-box">
+    <div class="spinner"></div>
+    <p>درج ہو رہا ہے...</p>
+  </div>
+</div>
+
+<!-- Header -->
+<div class="header">
+  <div class="bismillah">﷽</div>
+  <div class="header-ornament">✦ ✦ ✦</div>
+  <h1>قربانی بکنگ فارم</h1>
+  <div class="header-sub">۱۴۴۶ ہجری — عید الاضحیٰ</div>
+</div>
+
+<!-- Main -->
+<div class="container">
+  <div class="form-card">
+
+    <!-- Form view -->
+    <div id="formView">
+      <div class="form-card-header">
+        <span class="icon">🐑</span>
+        <h2>بکنگ فارم پُر کریں</h2>
+      </div>
+
+      <div class="form-body">
+
+        <!-- Sheet connection status -->
+        <div class="sheet-status" id="sheetStatus">
+          ⚙️ گوگل شیٹ: براہ کرم نیچے دی گئی ہدایات دیکھیں
+        </div>
+
+        <div class="error-msg" id="errorMsg"></div>
+
+        <!-- Row 1: Date & Eid Day -->
+        <div class="two-col">
+          <div class="field-group">
+            <label>📅 تاریخ <span class="req">*</span></label>
+            <input type="date" id="fieldDate" required>
+          </div>
+          <div class="field-group">
+            <label>🌙 عید کا دن <span class="req">*</span></label>
+            <select id="fieldEidDay" required>
+              <option value="">انتخاب کریں</option>
+              <option value="پہلا دن">پہلا دن</option>
+              <option value="دوسرا دن">دوسرا دن</option>
+              <option value="تیسرا دن">تیسرا دن</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Full Name -->
+        <div class="field-group">
+          <label>👤 پورا نام <span class="req">*</span></label>
+          <input type="text" id="fieldName" placeholder="آپ کا پورا نام لکھیں" required>
+        </div>
+
+        <!-- Row 2: Time & Shares -->
+        <div class="two-col">
+          <div class="field-group">
+            <label>🕐 وقت <span class="req">*</span></label>
+            <select id="fieldTime" required>
+              <option value="">انتخاب کریں</option>
+              <option value="صبح ۶ تا ۹">صبح ۶ تا ۹</option>
+              <option value="صبح ۹ تا ۱۲">صبح ۹ تا ۱۲</option>
+              <option value="دوپہر ۱۲ تا ۳">دوپہر ۱۲ تا ۳</option>
+              <option value="دوپہر ۳ تا ۶">دوپہر ۳ تا ۶</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>🔢 حصوں کی تعداد <span class="req">*</span></label>
+            <input type="number" id="fieldShares" min="1" max="7" placeholder="مثلاً ۱" required>
+          </div>
+        </div>
+
+        <div class="section-divider"></div>
+        <div class="section-label">ادائیگی اور نیت</div>
+
+        <!-- Payment -->
+        <div class="field-group">
+          <label>💳 ادائیگی <span class="req">*</span></label>
+          <div class="payment-group">
+            <div class="payment-option">
+              <input type="radio" name="payment" id="payFull" value="مکمل ادائیگی">
+              <label for="payFull">✅ مکمل ادائیگی</label>
+            </div>
+            <div class="payment-option">
+              <input type="radio" name="payment" id="payAdvance" value="پیشگی">
+              <label for="payAdvance">💰 پیشگی</label>
+            </div>
+            <div class="payment-option">
+              <input type="radio" name="payment" id="payPending" value="باقی">
+              <label for="payPending">⏳ باقی</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Waqf/Himself -->
+        <div class="field-group">
+          <label>🕌 وقف / اپنے لیے <span class="req">*</span></label>
+          <div class="toggle-group">
+            <div class="toggle-option">
+              <input type="radio" name="waqf" id="waqfSelf" value="اپنے لیے">
+              <label for="waqfSelf">🏠 اپنے لیے</label>
+            </div>
+            <div class="toggle-option">
+              <input type="radio" name="waqf" id="waqfWaqf" value="وقف">
+              <label for="waqfWaqf">🕌 وقف</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <button class="submit-btn" id="submitBtn" onclick="submitForm()">
+          <span class="btn-icon">📋</span> بکنگ درج کریں
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Success view -->
+    <div class="success-screen" id="successView">
+      <div class="success-icon">✅</div>
+      <h2>بکنگ کامیاب ہو گئی!</h2>
+      <p>آپ کی قربانی بکنگ کامیابی سے درج ہو گئی ہے۔<br>نیچے آپ کا بکنگ نمبر ہے:</p>
+      <div class="booking-ref" id="bookingRef">QB-000000</div>
+      <p style="font-size:14px; color:#666; margin-bottom:20px;">پی ڈی ایف سلپ ڈاؤن لوڈ کریں اور واٹس ایپ پر بھیجیں</p>
+      <div class="action-btns">
+        <button class="btn-pdf" onclick="downloadPDF()">📄 پی ڈی ایف سلپ ڈاؤن لوڈ کریں</button>
+        <button class="btn-new" onclick="resetForm()">➕ نئی بکنگ درج کریں</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    قربانی بکنگ سسٹم &mdash; تمام حقوق محفوظ ہیں
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// CONFIGURATION — replace with your Google Apps Script Web App URL
+// ═══════════════════════════════════════════════════════════════
+const GOOGLE_SCRIPT_URL = 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE';
+// ═══════════════════════════════════════════════════════════════
+
+let lastSubmission = null;
+
+// Check if script URL is configured
+function checkSheetConfig() {
+  const status = document.getElementById('sheetStatus');
+  if (GOOGLE_SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+    status.className = 'sheet-status disconnected';
+    status.innerHTML = '⚠️ گوگل شیٹ: سیٹ اپ باقی ہے — نیچے دی گئی ہدایات دیکھیں';
+  } else {
+    status.className = 'sheet-status connected';
+    status.innerHTML = '✅ گوگل شیٹ: منسلک ہے';
+  }
+}
+
+function generateBookingRef() {
+  const now = new Date();
+  const timestamp = now.getTime().toString().slice(-6);
+  return 'QB-' + timestamp;
+}
+
+function getFormData() {
+  return {
+    date: document.getElementById('fieldDate').value,
+    name: document.getElementById('fieldName').value.trim(),
+    eidDay: document.getElementById('fieldEidDay').value,
+    time: document.getElementById('fieldTime').value,
+    shares: document.getElementById('fieldShares').value,
+    payment: document.querySelector('input[name="payment"]:checked')?.value || '',
+    waqf: document.querySelector('input[name="waqf"]:checked')?.value || '',
+    bookingRef: generateBookingRef(),
+    timestamp: new Date().toLocaleString('ur-PK')
+  };
+}
+
+function validateForm() {
+  const data = getFormData();
+  const missing = [];
+  if (!data.date) missing.push('تاریخ');
+  if (!data.name) missing.push('پورا نام');
+  if (!data.eidDay) missing.push('عید کا دن');
+  if (!data.time) missing.push('وقت');
+  if (!data.shares) missing.push('حصوں کی تعداد');
+  if (!data.payment) missing.push('ادائیگی');
+  if (!data.waqf) missing.push('وقف / اپنے لیے');
+  return missing;
+}
+
+async function submitForm() {
+  const errorDiv = document.getElementById('errorMsg');
+  errorDiv.classList.remove('show');
+
+  const missing = validateForm();
+  if (missing.length > 0) {
+    errorDiv.textContent = 'براہ کرم یہ خانے پُر کریں: ' + missing.join('، ');
+    errorDiv.classList.add('show');
+    errorDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  const data = getFormData();
+  lastSubmission = data;
+
+  // Show sending overlay
+  document.getElementById('sendingOverlay').classList.add('show');
+  document.getElementById('submitBtn').disabled = true;
+
+  // Send to Google Sheets (if configured)
+  if (GOOGLE_SCRIPT_URL !== 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+    try {
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+    } catch (e) {
+      console.warn('Google Sheets sync failed (form will still work):', e);
+    }
+  }
+
+  // Simulate brief processing
+  await new Promise(r => setTimeout(r, 1200));
+
+  // Hide overlay, show success
+  document.getElementById('sendingOverlay').classList.remove('show');
+  document.getElementById('formView').style.display = 'none';
+  document.getElementById('successView').classList.add('show');
+  document.getElementById('bookingRef').textContent = data.bookingRef;
+  document.getElementById('submitBtn').disabled = false;
+}
+
+function resetForm() {
+  document.getElementById('fieldDate').value = '';
+  document.getElementById('fieldName').value = '';
+  document.getElementById('fieldEidDay').value = '';
+  document.getElementById('fieldTime').value = '';
+  document.getElementById('fieldShares').value = '';
+  document.querySelectorAll('input[name="payment"]').forEach(r => r.checked = false);
+  document.querySelectorAll('input[name="waqf"]').forEach(r => r.checked = false);
+  document.getElementById('errorMsg').classList.remove('show');
+
+  document.getElementById('formView').style.display = '';
+  document.getElementById('successView').classList.remove('show');
+  lastSubmission = null;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PDF GENERATION — Pure canvas-based for Urdu support
+// ═══════════════════════════════════════════════════════════════
+async function downloadPDF() {
+  if (!lastSubmission) return;
+  const d = lastSubmission;
+
+  // Create an offscreen canvas to draw the slip
+  const canvas = document.createElement('canvas');
+  canvas.width = 794;   // A4-ish at 96dpi
+  canvas.height = 1050;
+  const ctx = canvas.getContext('2d');
+
+  // ── Background ──
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  bgGrad.addColorStop(0, '#fdf8ee');
+  bgGrad.addColorStop(1, '#f5eed8');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // ── Decorative border ──
+  ctx.strokeStyle = '#c9a84c';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
+  ctx.strokeStyle = '#2d7a4f';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(26, 26, canvas.width - 52, canvas.height - 52);
+
+  // ── Header band ──
+  const hdrGrad = ctx.createLinearGradient(0, 0, canvas.width, 0);
+  hdrGrad.addColorStop(0, '#1a4731');
+  hdrGrad.addColorStop(1, '#2d7a4f');
+  ctx.fillStyle = hdrGrad;
+  roundRect(ctx, 36, 36, canvas.width - 72, 180, 16);
+  ctx.fill();
+
+  // ── Header text (using canvas text — for Urdu we render RTL) ──
+  ctx.textAlign = 'center';
+  ctx.direction = 'rtl';
+
+  ctx.fillStyle = '#e8c96a';
+  ctx.font = 'bold 28px serif';
+  ctx.fillText('﷽', canvas.width / 2, 90);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 34px serif';
+  ctx.fillText('قربانی بکنگ سلپ', canvas.width / 2, 140);
+
+  ctx.fillStyle = '#e8c96a';
+  ctx.font = '18px serif';
+  ctx.fillText('عید الاضحیٰ ۱۴۴۶ ہجری', canvas.width / 2, 172);
+
+  // ── Booking reference badge ──
+  ctx.fillStyle = '#fff';
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  roundRect(ctx, canvas.width/2 - 120, 195, 240, 50, 10);
+  ctx.fill();
+
+  ctx.fillStyle = '#1a4731';
+  ctx.fillStyle = '#c9a84c';
+  ctx.font = 'bold 22px monospace';
+  ctx.fillText(d.bookingRef, canvas.width / 2, 248);
+
+  // ── Divider ornament ──
+  ctx.fillStyle = '#c9a84c';
+  ctx.font = '22px serif';
+  ctx.fillText('✦ ✦ ✦', canvas.width / 2, 285);
+
+  // ── Fields ──
+  const fields = [
+    ['📅 تاریخ', d.date],
+    ['👤 نام', d.name],
+    ['🌙 عید کا دن', d.eidDay],
+    ['🕐 وقت', d.time],
+    ['🔢 حصوں کی تعداد', d.shares],
+    ['💳 ادائیگی', d.payment],
+    ['🕌 وقف / اپنے لیے', d.waqf],
+  ];
+
+  let y = 316;
+  const rowH = 82;
+  const colX = canvas.width / 2;
+
+  fields.forEach((field, i) => {
+    const [label, value] = field;
+
+    // Alternating row bg
+    if (i % 2 === 0) {
+      ctx.fillStyle = 'rgba(45,122,79,0.05)';
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    }
+    roundRect(ctx, 50, y - 12, canvas.width - 100, rowH - 6, 10);
+    ctx.fill();
+
+    // Border line
+    ctx.strokeStyle = '#d4b483';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(50, y + rowH - 18);
+    ctx.lineTo(canvas.width - 50, y + rowH - 18);
+    ctx.stroke();
+
+    // Label
+    ctx.fillStyle = '#2d7a4f';
+    ctx.font = 'bold 16px serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(label, canvas.width - 68, y + 20);
+
+    // Value
+    ctx.fillStyle = '#1a1a1a';
+    ctx.font = 'bold 19px serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(value || '—', 68, y + 20);
+
+    y += rowH;
+  });
+
+  // ── Timestamp ──
+  ctx.fillStyle = '#888';
+  ctx.font = '13px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('درج ہونے کا وقت: ' + d.timestamp, canvas.width / 2, y + 20);
+
+  // ── Footer band ──
+  y += 50;
+  const footerGrad = ctx.createLinearGradient(0, 0, canvas.width, 0);
+  footerGrad.addColorStop(0, '#1a4731');
+  footerGrad.addColorStop(1, '#2d7a4f');
+  ctx.fillStyle = footerGrad;
+  roundRect(ctx, 36, y, canvas.width - 72, 80, 14);
+  ctx.fill();
+
+  ctx.fillStyle = '#e8c96a';
+  ctx.font = 'bold 17px serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('یہ سلپ آپ کی قربانی بکنگ کی تصدیق ہے', canvas.width / 2, y + 35);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.font = '14px serif';
+  ctx.fillText('جزاک اللہ خیراً — قربانی قبول ہو', canvas.width / 2, y + 62);
+
+  // ── Convert canvas to PDF via jsPDF ──
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({ orientation: 'portrait', unit: 'px', format: [canvas.width, canvas.height] });
+  const imgData = canvas.toDataURL('image/png', 0.95);
+  pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+  pdf.save('Qurbani_Slip_' + d.bookingRef + '.pdf');
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+// Init
+checkSheetConfig();
+
+// Set today's date as default
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('fieldDate').value = today;
+</script>
+</body>
+</html>
